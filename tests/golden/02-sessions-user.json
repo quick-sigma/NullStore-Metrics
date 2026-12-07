@@ -1,0 +1,16 @@
+{
+  "name": "Dos visitantes; uno inicia sesión a mitad de camino (2 sesiones, 1 usuario)",
+  "from": "{{now-4h}}",
+  "to": "{{now}}",
+  "events": [
+    {"event_id": "g2-a-land", "name": "page_view", "occurred_at": "{{now-3h}}", "session_id": "sA", "anonymous_id": "aA", "consent": "granted", "page_type": "landing", "props": {}},
+    {"event_id": "g2-b-land1", "name": "page_view", "occurred_at": "{{now-2h}}", "session_id": "sB1", "anonymous_id": "aB", "consent": "granted", "page_type": "landing", "props": {}},
+    {"event_id": "g2-b-view1", "name": "view_item", "occurred_at": "{{now-110m}}", "session_id": "sB1", "anonymous_id": "aB", "consent": "granted", "product_id": 2, "props": {}},
+    {"event_id": "g2-b-land2", "name": "page_view", "occurred_at": "{{now-1h}}", "session_id": "sB2", "anonymous_id": "aB", "consent": "granted", "page_type": "landing", "props": {}},
+    {"event_id": "g2-b-view2", "name": "view_item", "occurred_at": "{{now-50m}}", "session_id": "sB2", "anonymous_id": "aB", "consent": "granted", "product_id": 2, "props": {}}
+  ],
+  "identify": [{"anonymous_id": "aB", "user_id": 7}],
+  "expected_overview": {"sessions": 3, "visitors": 2, "identified_visitors": 1, "landing_views": 3, "product_views": 2},
+  "expected_funnel": {"landing": 3, "product_view": 2},
+  "expected_products": {"2": {"views": 2}}
+}

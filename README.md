@@ -11,10 +11,13 @@ rqlite tiene un solo líder de escritura y el tracking no debe competir con
 la tienda. La decisión completa está en
 [`docs/adr/0001-metricas-como-servicio-propio.md`](docs/adr/0001-metricas-como-servicio-propio.md).
 
-> **Estado: fase inicial.** Solo `GET /health` y Swagger UI están
-> implementados. La ingesta, los agregados y la API de consulta se construyen
-> por issues (F1–F7, ver roadmap). Todavía no hay frontend: este servicio
-> deja los endpoints listos para cuando exista.
+> **Estado: fase inicial + suite en rojo (TDD).** Solo `GET /health` y
+> Swagger UI están implementados; el esquema ya está aplicado en
+> `nullstore-rqlite-metrics` (:4003) y la suite completa de F1–F4
+> (61 tests) está escrita y en rojo esperando la implementación.
+> La ingesta, los agregados y la API de consulta se construyen por issues
+> (F1–F7, ver roadmap). Todavía no hay frontend: este servicio deja los
+> endpoints listos para cuando exista. Ver `docs/testing.md`.
 
 ## Arquitectura
 
@@ -127,3 +130,16 @@ entonces, `metric_product_total` es el reemplazo derivado de los eventos.
 | F7 | Dashboard mínimo consumiendo `/v1/*` |
 
 El detalle accionable vive en GitHub Issues de este repo.
+
+## Tests
+
+```bash
+./scripts/test.sh   # rqlite de test efímero en :4004 + esquema + suite completa
+```
+
+La suite (contrato de ingesta, golden sets, identidad/privacidad,
+retención, concurrencia y consultas) está en `tests/` y hoy está **en
+rojo a propósito**: fija el contrato de F1–F4 antes de implementar el
+backend. Plan, catálogo de casos borde y corrida de referencia en
+[`docs/testing.md`](docs/testing.md) y
+[`docs/test-red-report.md`](docs/test-red-report.md).

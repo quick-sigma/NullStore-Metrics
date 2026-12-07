@@ -1,0 +1,21 @@
+{
+  "name": "Recorrido completo: landing, lista, clic, ficha, carrito, checkout, compra",
+  "from": "{{now-2h}}",
+  "to": "{{now}}",
+  "events": [
+    {"event_id": "g1-land", "name": "page_view", "occurred_at": "{{now-50m}}", "session_id": "s1", "anonymous_id": "a1", "consent": "granted", "page_type": "landing", "path": "/", "props": {}},
+    {"event_id": "g1-list", "name": "view_item_list", "occurred_at": "{{now-49m}}", "session_id": "s1", "anonymous_id": "a1", "consent": "granted", "list_id": "home", "props": {"product_ids": [1, 2, 3]}},
+    {"event_id": "g1-click", "name": "select_item", "occurred_at": "{{now-48m}}", "session_id": "s1", "anonymous_id": "a1", "consent": "granted", "product_id": 1, "list_id": "home", "position": 0, "props": {}},
+    {"event_id": "g1-view", "name": "view_item", "occurred_at": "{{now-47m}}", "session_id": "s1", "anonymous_id": "a1", "consent": "granted", "product_id": 1, "props": {"price_clp": 19990}},
+    {"event_id": "g1-cart", "name": "add_to_cart", "occurred_at": "{{now-46m}}", "session_id": "s1", "anonymous_id": "a1", "consent": "granted", "product_id": 1, "props": {"qty": 1, "price_clp": 19990}},
+    {"event_id": "g1-checkout", "name": "begin_checkout", "occurred_at": "{{now-45m}}", "session_id": "s1", "anonymous_id": "a1", "consent": "granted", "props": {"value_clp": 19990}},
+    {"event_id": "g1-purchase", "name": "purchase", "occurred_at": "{{now-44m}}", "session_id": "s1", "anonymous_id": "a1", "consent": "granted", "product_id": 1, "props": {"order_id": "O-100", "revenue_clp": 19990}}
+  ],
+  "expected_overview": {"sessions": 1, "visitors": 1, "page_views": 1, "landing_views": 1, "list_views": 1, "product_views": 1, "add_to_cart": 1, "checkouts": 1, "purchases": 1, "revenue_clp": 19990},
+  "expected_funnel": {"landing": 1, "list_view": 1, "product_view": 1, "add_to_cart": 1, "checkout": 1, "purchase": 1},
+  "expected_products": {
+    "1": {"views": 1, "clicks": 1, "list_impressions": 1, "add_to_cart": 1, "purchases": 1, "revenue_clp": 19990},
+    "2": {"list_impressions": 1, "clicks": 0},
+    "3": {"list_impressions": 1, "clicks": 0}
+  }
+}

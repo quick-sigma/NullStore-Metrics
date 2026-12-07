@@ -1,0 +1,19 @@
+{
+  "name": "Borde: duplicados por event_id y order_id, sin consentimiento, tardío, futuro y viejo",
+  "from": "{{now-3d}}",
+  "to": "{{now}}",
+  "events": [
+    {"event_id": "g3-land", "name": "page_view", "occurred_at": "{{now-3h}}", "session_id": "s1", "anonymous_id": "a1", "consent": "granted", "page_type": "landing", "props": {}},
+    {"event_id": "g3-view", "name": "view_item", "occurred_at": "{{now-170m}}", "session_id": "s1", "anonymous_id": "a1", "consent": "granted", "product_id": 1, "props": {}},
+    {"event_id": "g3-view", "name": "view_item", "occurred_at": "{{now-170m}}", "session_id": "s1", "anonymous_id": "a1", "consent": "granted", "product_id": 1, "props": {}},
+    {"event_id": "g3-pur-a", "name": "purchase", "occurred_at": "{{now-160m}}", "session_id": "s1", "anonymous_id": "a1", "consent": "granted", "product_id": 1, "props": {"order_id": "O-200", "revenue_clp": 5000}},
+    {"event_id": "g3-pur-b", "name": "purchase", "occurred_at": "{{now-159m}}", "session_id": "s1", "anonymous_id": "a1", "consent": "granted", "product_id": 1, "props": {"order_id": "O-200", "revenue_clp": 5000}},
+    {"event_id": "g3-denied", "name": "view_item", "occurred_at": "{{now-3h}}", "session_id": "sX", "anonymous_id": "aX", "consent": "denied", "product_id": 3, "props": {}},
+    {"event_id": "g3-late", "name": "page_view", "occurred_at": "{{now-48h}}", "session_id": "sLate", "anonymous_id": "aLate", "consent": "granted", "page_type": "landing", "props": {}},
+    {"event_id": "g3-future", "name": "view_item", "occurred_at": "{{now+2h}}", "session_id": "sF", "anonymous_id": "aF", "consent": "granted", "product_id": 1, "props": {}},
+    {"event_id": "g3-old", "name": "page_view", "occurred_at": "{{now-40d}}", "session_id": "sOld", "anonymous_id": "aOld", "consent": "granted", "page_type": "landing", "props": {}}
+  ],
+  "expected_overview": {"sessions": 2, "visitors": 2, "landing_views": 2, "product_views": 1, "purchases": 1, "revenue_clp": 5000},
+  "expected_funnel": {"landing": 2, "product_view": 1, "purchase": 1},
+  "expected_products": {"1": {"views": 1, "purchases": 1, "revenue_clp": 5000}}
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Atribución UTM: dos sesiones google/summer (una compra) y una instagram",
+  "from": "{{now-4h}}",
+  "to": "{{now}}",
+  "events": [
+    {"event_id": "g4-g1-land", "name": "page_view", "occurred_at": "{{now-3h}}", "session_id": "sg1", "anonymous_id": "ag1", "consent": "granted", "page_type": "landing", "utm_source": "google", "utm_medium": "cpc", "utm_campaign": "summer", "props": {}},
+    {"event_id": "g4-g1-view", "name": "view_item", "occurred_at": "{{now-170m}}", "session_id": "sg1", "anonymous_id": "ag1", "consent": "granted", "product_id": 3, "props": {}},
+    {"event_id": "g4-g1-pur", "name": "purchase", "occurred_at": "{{now-160m}}", "session_id": "sg1", "anonymous_id": "ag1", "consent": "granted", "product_id": 3, "props": {"order_id": "O-300", "revenue_clp": 10000}},
+    {"event_id": "g4-g2-land", "name": "page_view", "occurred_at": "{{now-2h}}", "session_id": "sg2", "anonymous_id": "ag2", "consent": "granted", "page_type": "landing", "utm_source": "google", "utm_medium": "cpc", "utm_campaign": "summer", "props": {}},
+    {"event_id": "g4-g2-view", "name": "view_item", "occurred_at": "{{now-110m}}", "session_id": "sg2", "anonymous_id": "ag2", "consent": "granted", "product_id": 3, "props": {}},
+    {"event_id": "g4-ig-land", "name": "page_view", "occurred_at": "{{now-1h}}", "session_id": "sig1", "anonymous_id": "aig1", "consent": "granted", "page_type": "landing", "utm_source": "instagram", "utm_medium": "social", "props": {}},
+    {"event_id": "g4-ig-view", "name": "view_item", "occurred_at": "{{now-50m}}", "session_id": "sig1", "anonymous_id": "aig1", "consent": "granted", "product_id": 1, "props": {}}
+  ],
+  "expected_overview": {"sessions": 3, "landing_views": 3, "product_views": 3, "purchases": 1, "revenue_clp": 10000},
+  "expected_sources": [
+    {"source": "google", "medium": "cpc", "campaign": "summer", "sessions": 2, "purchases": 1, "revenue_clp": 10000},
+    {"source": "instagram", "medium": "social", "sessions": 1, "purchases": 0, "revenue_clp": 0}
+  ]
+}

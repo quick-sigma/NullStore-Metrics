@@ -1,0 +1,16 @@
+{
+  "name": "Borde de día local (ayer): 23:00 del anteayer en Santiago vs 01:00 de ayer caen en días distintos",
+  "from": "{{santiago-yesterday-midnight-2h}}",
+  "to": "{{santiago-yesterday-midnight+2h}}",
+  "events": [
+    {"event_id": "g5-prev-land", "name": "page_view", "occurred_at": "{{santiago-yesterday-midnight-1h}}", "session_id": "sPrev", "anonymous_id": "aPrev", "consent": "granted", "page_type": "landing", "props": {}},
+    {"event_id": "g5-prev-view", "name": "view_item", "occurred_at": "{{santiago-yesterday-midnight-50m}}", "session_id": "sPrev", "anonymous_id": "aPrev", "consent": "granted", "product_id": 1, "props": {}},
+    {"event_id": "g5-next-land", "name": "page_view", "occurred_at": "{{santiago-yesterday-midnight+1h}}", "session_id": "sNext", "anonymous_id": "aNext", "consent": "granted", "page_type": "landing", "props": {}},
+    {"event_id": "g5-next-view", "name": "view_item", "occurred_at": "{{santiago-yesterday-midnight+70m}}", "session_id": "sNext", "anonymous_id": "aNext", "consent": "granted", "product_id": 1, "props": {}}
+  ],
+  "expected_overview": {"sessions": 2, "landing_views": 2, "product_views": 2},
+  "day_checks": [
+    {"from": "{{santiago-yesterday-midnight-2h}}", "to": "{{santiago-yesterday-midnight}}", "expected": {"sessions": 1, "product_views": 1}},
+    {"from": "{{santiago-yesterday-midnight}}", "to": "{{santiago-yesterday-midnight+2h}}", "expected": {"sessions": 1, "product_views": 1}}
+  ]
+}
