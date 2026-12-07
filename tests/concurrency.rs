@@ -4,7 +4,7 @@
 mod common;
 
 use axum::http::StatusCode;
-use serde_json::{Value, json};
+use serde_json::json;
 
 use common::{ev_offset, reset, with};
 

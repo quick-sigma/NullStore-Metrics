@@ -17,6 +17,9 @@
 //!   /v1/products/{id}/metrics, /v1/funnel, /v1/sources y /v1/realtime
 //!   con Bearer de admin.
 
+// Cada binario de test incluye este módulo completo pero usa un subconjunto.
+#![allow(dead_code)]
+
 use axum::{
     Router,
     body::Body,

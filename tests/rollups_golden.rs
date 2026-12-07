@@ -92,7 +92,7 @@ async fn run_golden(file: &str) {
         for (product_id, want) in expected_products.as_object().expect("productos") {
             let got = items
                 .iter()
-                .find(|item| item["product_id"].to_string() == *product_id)
+                .find(|item| item["product_id"].as_i64() == product_id.parse::<i64>().ok())
                 .unwrap_or_else(|| panic!("producto {product_id} ausente en {items:?}"));
             common::assert_subset(want, got, &format!("golden {file} producto {product_id}"));
         }

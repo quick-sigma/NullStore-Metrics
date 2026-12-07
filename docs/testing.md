@@ -6,6 +6,14 @@ porque las rutas `/v1/*` aún no existen. Al implementar F1–F4 (issues
 #2–#8) la suite debe pasar sin tocar los tests; si un test está mal, se
 corrige el test *y* este documento en el mismo cambio, nunca en silencio.
 
+> **Actualización: la suite está en verde (72/72)** con la implementación
+> de F1–F4 + sync de productos. La corrida roja original queda como
+> registro histórico en `docs/test-red-report.md` (con su adenda verde).
+> Dos ajustes de contrato surgieron al implementar, ambos documentados:
+> el rango de consultas es semiabierto `[from, to)` (un `to` en medianoche
+> no incluye el día siguiente) y `GET /v1/collect` es 405 (la ruta existe
+> para POST).
+
 ## Cómo correrla
 
 ```bash

@@ -30,7 +30,7 @@ async fn unknown_route_is_404_with_common_envelope() {
     let response = nullstore_metrics::app()
         .oneshot(
             Request::builder()
-                .uri("/v1/collect")
+                .uri("/ruta-que-no-existe")
                 .body(Body::empty())
                 .unwrap(),
         )
@@ -40,5 +40,24 @@ async fn unknown_route_is_404_with_common_envelope() {
     let body = response.into_body().collect().await.unwrap().to_bytes();
     let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
     assert_eq!(json["code"], "not_found");
+    assert!(json["errors"].is_array());
+}
+
+#[tokio::test]
+async fn known_route_with_wrong_method_is_405() {
+    // /v1/collect existe (POST): un GET debe responder 405, no 404.
+    let response = nullstore_metrics::app()
+        .oneshot(
+            Request::builder()
+                .uri("/v1/collect")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::METHOD_NOT_ALLOWED);
+    let body = response.into_body().collect().await.unwrap().to_bytes();
+    let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
+    assert_eq!(json["code"], "method_not_allowed");
     assert!(json["errors"].is_array());
 }

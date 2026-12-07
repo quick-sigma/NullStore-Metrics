@@ -4,7 +4,7 @@
 mod common;
 
 use axum::http::StatusCode;
-use serde_json::{Value, json};
+use serde_json::json;
 
 use common::{ev, reset, run_retention, run_rollup, with};
 use nullstore_metrics::clock;

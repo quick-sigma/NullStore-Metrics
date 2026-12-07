@@ -1,5 +1,6 @@
 pub mod clock;
 pub mod db;
+pub mod domain;
 pub mod error;
 pub mod limits;
 pub mod routes;
@@ -10,18 +11,14 @@ use utoipa::{Modify, OpenApi};
 
 /// Construye el router con todas las rutas de la API.
 ///
-/// La base se resuelve desde `RQLITE_URL`, `RQLITE_USER` y
-/// `RQLITE_PASSWORD` al construir el router. Entra en pánico si la
-/// configuración es inválida; usa [`try_app`] para manejarlo.
-///
-/// Estado actual (fase inicial): solo `GET /health` y Swagger UI.
-/// La ingesta (`/v1/collect`) y la API de consulta llegan en F1–F3
-/// (ver issues del repositorio y `docs/adr/0001-*.md`).
+/// La base es la instancia rqlite PROPIA de métricas (:4003 por defecto):
+/// RQLITE_URL, RQLITE_USER y RQLITE_PASSWORD. Entra en pánico si la
+/// configuración es inválida; usa try_app para manejarlo.
 pub fn app() -> Router {
     try_app().unwrap_or_else(|error| panic!("{error}"))
 }
 
-/// Igual que [`app`], pero propaga el error de configuración de la base.
+/// Igual que app, pero propaga el error de configuración de la base.
 pub fn try_app() -> Result<Router, String> {
     Ok(routes::router(state::AppState::try_new()?))
 }
@@ -35,7 +32,8 @@ impl Modify for RemoveEmptyLicense {
             .info
             .license
             .as_ref()
-            .is_some_and(|license| license.name.is_empty())
+            .is_none_or(|license| license.name.is_empty())
+            && openapi.info.license.is_some()
         {
             openapi.info.license = None;
         }
@@ -53,10 +51,46 @@ impl Modify for RemoveEmptyLicense {
     ),
     tags(
         (name = "health", description = "Estado del servicio"),
-        (name = "collect", description = "Ingesta de eventos (F1)"),
-        (name = "queries", description = "Consulta de agregados para el dashboard (F3)")
+        (name = "collect", description = "Ingesta de eventos e identify"),
+        (name = "queries", description = "Consulta de agregados y operaciones admin")
     ),
-    paths(routes::health::health),
-    components(schemas(routes::health::HealthResponse))
+    paths(
+        routes::health::health,
+        routes::collect::collect,
+        routes::collect::beacon,
+        routes::identify::identify,
+        routes::admin::rollup,
+        routes::admin::retention,
+        routes::admin::delete_identity,
+        routes::admin::sync_products,
+        routes::queries::overview,
+        routes::queries::top_products,
+        routes::queries::product_metrics,
+        routes::queries::funnel,
+        routes::queries::sources,
+        routes::queries::realtime
+    ),
+    components(schemas(
+        routes::health::HealthResponse,
+        routes::collect::CollectResponse,
+        routes::collect::CollectRequest,
+        routes::identify::IdentifyRequest,
+        routes::identify::IdentifyResponse,
+        routes::admin::RetentionResponse,
+        routes::admin::DeleteIdentityRequest,
+        routes::admin::SyncProductsRequest,
+        routes::admin::SyncProductsResponse,
+        domain::rollup::RollupReport,
+        routes::queries::OverviewResponse,
+        routes::queries::TopResponse,
+        routes::queries::TopProduct,
+        routes::queries::ProductMetricsResponse,
+        routes::queries::ProductDay,
+        routes::queries::FunnelResponse,
+        routes::queries::FunnelStep,
+        routes::queries::SourcesResponse,
+        routes::queries::SourceRow,
+        routes::queries::RealtimeResponse
+    ))
 )]
 pub struct ApiDoc;

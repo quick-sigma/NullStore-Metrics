@@ -42,3 +42,14 @@ La migración se aplicó en `nullstore-rqlite-metrics` (:4003, volumen
 `rqlite-metrics-data`): tablas `metric_*`, índice único parcial de compras
 (002) y filas `schema_migration` v1–v2. La reaplicación es idempotente
 (`scripts/apply-metrics-schema.sh`, 25 sentencias).
+
+## Adenda: verde tras la implementación (2026-12-07)
+
+Con el backend implementado (ingesta, rollups/retención, identify,
+consulta y sync de productos), la misma suite corre **72/72 en verde**
+(`./scripts/test.sh`, exit 0): collect 30, concurrency 3, health 3
+(suma el nuevo caso 405), identity 7, queries 9, retention 4, golden 8
+y unitarios 8. Los tests no se tocaron para llegar al verde, salvo dos
+ajustes de contrato documentados en `docs/testing.md`: rango semiabierto
+`[from, to)` en las consultas, y `GET /v1/collect` = 405 porque la ruta
+ya existe (POST).

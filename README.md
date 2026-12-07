@@ -11,13 +11,14 @@ rqlite tiene un solo líder de escritura y el tracking no debe competir con
 la tienda. La decisión completa está en
 [`docs/adr/0001-metricas-como-servicio-propio.md`](docs/adr/0001-metricas-como-servicio-propio.md).
 
-> **Estado: fase inicial + suite en rojo (TDD).** Solo `GET /health` y
-> Swagger UI están implementados; el esquema ya está aplicado en
-> `nullstore-rqlite-metrics` (:4003) y la suite completa de F1–F4
-> (61 tests) está escrita y en rojo esperando la implementación.
-> La ingesta, los agregados y la API de consulta se construyen por issues
-> (F1–F7, ver roadmap). Todavía no hay frontend: este servicio deja los
-> endpoints listos para cuando exista. Ver `docs/testing.md`.
+> **Estado: backend implementado (F1–F4 + dimensión de producto).**
+> Ingesta, rollups, retención, identify y API de consulta están
+> implementados contra la suite completa (**72/72 en verde**,
+> `./scripts/test.sh`). El esquema está aplicado en
+> `nullstore-rqlite-metrics` (:4003). Quedan la migración del backend
+> (`product_metric`, F5), el despliegue de producción (F6), los eventos
+> server-side de comercio y el dashboard (F7). Todavía no hay frontend:
+> los endpoints ya están listos para cuando exista. Ver `docs/testing.md`.
 
 ## Arquitectura
 
@@ -64,9 +65,10 @@ Cada evento viaja con `event_id` UUID (idempotencia), `occurred_at`,
 |---|---|---|
 | GET | `/health` | ✅ implementado |
 | GET | `/swagger-ui`, `/api-docs/openapi.json` | ✅ implementado |
-| POST | `/v1/collect`, `/v1/collect/beacon` | F1 (issue de ingesta) |
-| POST | `/v1/identify` | F4 (vinculación de usuario) |
-| GET | `/v1/overview`, `/v1/products/top`, `/v1/products/{id}/metrics`, `/v1/funnel`, `/v1/sources`, `/v1/realtime` | F3 (API de consulta, admin) |
+| POST | `/v1/collect`, `/v1/collect/beacon` | ✅ F1 ingesta (validación, dedup, CORS, bots, consentimiento) |
+| POST | `/v1/identify` | ✅ F4 vinculación server-side |
+| GET | `/v1/overview`, `/v1/products/top`, `/v1/products/{id}/metrics`, `/v1/funnel`, `/v1/sources`, `/v1/realtime` | ✅ F3 consulta (admin) |
+| POST | `/v1/admin/rollup`, `/v1/admin/retention`, `/v1/admin/delete-identity`, `/v1/admin/sync-products` | ✅ operaciones (background cada 60 s / retención horaria) |
 
 ## Datos
 
@@ -92,7 +94,7 @@ Esquema en [`migrations/001_metrics.sql`](migrations/001_metrics.sql):
 
 ```bash
 cp .env.example .env   # credenciales reales; .env está ignorado por git
-cargo test             # fase inicial: no necesita rqlite levantado
+cargo test             # solo unitarios + health (sin base)
 cargo run              # http://0.0.0.0:3200 (+ Swagger UI)
 ```
 
