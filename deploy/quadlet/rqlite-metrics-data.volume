@@ -1,0 +1,6 @@
+# Volumen de datos de la instancia rqlite de métricas (separado del catálogo).
+[Unit]
+Description=Volumen de datos de nullstore-rqlite-metrics
+
+[Volume]
+VolumeName=rqlite-metrics-data

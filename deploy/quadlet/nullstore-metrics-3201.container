@@ -1,0 +1,37 @@
+# Réplica 3201 de la API de métricas. La unidad gemela es la 3202.
+# Perfil: 1 vCPU / 512 MB por réplica (detrás de HAProxy en :3200).
+
+[Unit]
+Description=NullStore Metrics API (réplica 3201)
+After=network-online.target nullstore-rqlite-metrics.service
+Wants=network-online.target
+
+[Container]
+Image=localhost/nullstore-metrics:latest
+ContainerName=nullstore-metrics-3201
+Network=host
+User=65532:65532
+ReadOnly=true
+Tmpfs=/tmp:rw,size=16m,mode=1777
+DropCapability=ALL
+NoNewPrivileges=true
+PodmanArgs=--cpus 1 --memory 512m --pids-limit 256
+Environment=BIND_ADDR=127.0.0.1
+Environment=PORT=3201
+Environment=RQLITE_URL=http://127.0.0.1:4003
+Environment=RQLITE_USER=SQlite
+Environment=RQLITE_PASSWORD_FILE=/run/secrets/nullstore-rqlite-metrics-password
+Environment=METRICS_ADMIN_TOKEN_FILE=/run/secrets/nullstore-metrics-admin-token
+Environment=RQLITE_TIMEOUT_MS=5000
+Environment=MAX_IN_FLIGHT=2000
+Environment=RUST_LOG=nullstore_metrics=info
+Secret=nullstore-rqlite-metrics-password
+Secret=nullstore-metrics-admin-token
+
+[Service]
+Restart=always
+RestartSec=5s
+TimeoutStopSec=15s
+
+[Install]
+WantedBy=default.target

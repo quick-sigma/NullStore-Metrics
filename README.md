@@ -110,6 +110,12 @@ Variables: `RQLITE_URL` (def. `http://127.0.0.1:4003`), `RQLITE_USER`,
 (sin token, la API de consulta responde `401`), `PORT` (def. 3200),
 `BIND_ADDR`, `RUST_LOG`.
 
+## Despliegue
+
+Producción corre con Quadlet (rqlite-metrics propio en :4003, 2 réplicas
+de la API detrás de HAProxy en :3200, secretos de Podman): procedimiento,
+backup y restore ensayado en [deploy/README.md](deploy/README.md).
+
 ## Migración desde el backend
 
 El catálogo tenía `product_metric` (contadores sin endpoint; valores del

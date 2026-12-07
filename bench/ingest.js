@@ -3,17 +3,28 @@
 //   k6 run bench/ingest.js
 //   METRICS_URL=http://127.0.0.1:3200 SITE_KEY=test-site-key k6 run bench/ingest.js
 //
-// Objetivo inicial: 500 eventos/s sostenidos sin pérdida (accepted ==
-// enviados), p95 del POST /v1/collect en el informe de k6.
+// Objetivo: sostener 600 eventos/s (60 lotes/s de 10) durante 90 s sin
+// perder ni uno (accepted == enviados, checks al 100 %) y p95 < 500 ms.
+// Cada iteración es UN POST /v1/collect con 10 eventos page_view.
 import http from "k6/http";
 import { check } from "k6";
 
 export const options = {
-  stages: [
-    { duration: "30s", target: 50 },
-    { duration: "1m", target: 100 },
-    { duration: "30s", target: 0 },
-  ],
+  scenarios: {
+    ingest: {
+      executor: "constant-arrival-rate",
+      rate: 60,
+      timeUnit: "1s",
+      duration: "90s",
+      preAllocatedVUs: 30,
+      maxVUs: 100,
+    },
+  },
+  thresholds: {
+    checks: ["rate==1.00"],
+    http_req_failed: ["rate==0"],
+    http_req_duration: ["p(95)<500"],
+  },
 };
 
 const BASE = __ENV.METRICS_URL || "http://127.0.0.1:3200";
@@ -38,6 +49,8 @@ export default function () {
     headers: {
       "Content-Type": "application/json",
       "X-Site-Key": SITE_KEY,
+      // Cada VU simula un cliente distinto para el rate-limit por IP.
+      "X-Forwarded-For": "10.0.0." + __VU,
       Origin: "https://tienda.test",
     },
   });

@@ -1,0 +1,28 @@
+# Instancia rqlite PROPIA de métricas (127.0.0.1:4003). La imagen se construye
+# desde el repo hermano nullstore-database (ver deploy/README.md).
+# Perfil: 2 vCPU / 512 MB, como la instancia del catálogo.
+
+[Unit]
+Description=NullStore Metrics database (rqlite, :4003)
+After=network-online.target rqlite-metrics-data-volume.service
+Wants=network-online.target
+BindsTo=rqlite-metrics-data-volume.service
+
+[Container]
+Image=localhost/nullstore-rqlite:latest
+ContainerName=nullstore-rqlite-metrics
+PublishPort=127.0.0.1:4003:4001
+Volume=rqlite-metrics-data.volume:/rqlite/file
+Environment=RQLITE_USER=SQlite
+# Sin RQLITE_PASSWORD: el entrypoint genera una contraseña aleatoria la
+# primera vez y la guarda en el volumen (/rqlite/file/.rqlite-password,
+# solo legible por el usuario sqlite). Reutilízala entre reinicios.
+PodmanArgs=--cpus 2 --memory 512m --pids-limit 256
+
+[Service]
+Restart=always
+RestartSec=5s
+TimeoutStopSec=15s
+
+[Install]
+WantedBy=default.target

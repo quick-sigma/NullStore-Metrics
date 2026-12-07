@@ -34,8 +34,17 @@ use crate::{
 const MAX_EVENTS: usize = 100;
 /// Máximo de bytes del cuerpo (256 KiB).
 const MAX_BODY_BYTES: usize = 256 * 1024;
-/// Peticiones de ingesta por minuto e IP (ventana fija).
-const RATE_LIMIT_PER_MINUTE: i64 = 600;
+/// Peticiones de ingesta por minuto e IP (ventana fija). Def. 6000
+/// (100 lotes/s por IP); METRICS_RATE_LIMIT_PER_MINUTE lo ajusta.
+const DEFAULT_RATE_LIMIT_PER_MINUTE: i64 = 6000;
+
+fn rate_limit_per_minute() -> i64 {
+    std::env::var("METRICS_RATE_LIMIT_PER_MINUTE")
+        .ok()
+        .and_then(|value| value.parse::<i64>().ok())
+        .unwrap_or(DEFAULT_RATE_LIMIT_PER_MINUTE)
+        .clamp(60, 600_000)
+}
 
 /// Resumen de aceptación de un lote.
 #[derive(Debug, Serialize, ToSchema)]
@@ -83,7 +92,7 @@ fn rate_ok(key: &str, now_epoch: i64) -> bool {
         *entry = (window, 0);
     }
     entry.1 += 1;
-    entry.1 <= RATE_LIMIT_PER_MINUTE
+    entry.1 <= rate_limit_per_minute()
 }
 
 fn is_bot(headers: &HeaderMap) -> bool {

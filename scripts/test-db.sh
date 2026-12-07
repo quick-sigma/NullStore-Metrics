@@ -14,8 +14,8 @@ else
     -p "127.0.0.1:${PORT}:4001" \
     -e RQLITE_USER=SQlite \
     -e RQLITE_PASSWORD=test \
-    --tmpfs /rqlite/file:rw,size=256m \
-    --memory 256m \
+    --tmpfs /rqlite/file:rw,size=512m \
+    --memory 512m \
     --pids-limit 256 \
     --label io.nullstore.role=test-db \
     "$IMAGE" >/dev/null

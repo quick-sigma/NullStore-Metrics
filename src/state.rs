@@ -47,7 +47,11 @@ impl AppState {
             .ok()
             .and_then(|value| value.parse::<usize>().ok())
             .unwrap_or(2000);
-        let admin_token = std::env::var("METRICS_ADMIN_TOKEN").ok();
+        let admin_token = std::env::var("METRICS_ADMIN_TOKEN_FILE")
+            .ok()
+            .and_then(|path| std::fs::read_to_string(&path).ok())
+            .map(|text| text.trim_end_matches(['\n', '\r']).to_owned())
+            .or_else(|| std::env::var("METRICS_ADMIN_TOKEN").ok());
         Ok(Self::new(Db::from_env()?, max_in_flight, admin_token))
     }
 

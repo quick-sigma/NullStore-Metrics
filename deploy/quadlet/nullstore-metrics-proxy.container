@@ -1,0 +1,31 @@
+# HAProxy delante de las réplicas de métricas, round-robin con health check.
+# Escucha en 127.0.0.1:3200.
+# OJO: la ruta del cfg es absoluta de esta máquina (mismo patrón que el proxy
+# del catálogo); ajústala al clonar el repo en otra ruta.
+
+[Unit]
+Description=NullStore Metrics proxy (HAProxy)
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=docker.io/library/haproxy:alpine
+ContainerName=nullstore-metrics-proxy
+Network=host
+User=haproxy
+ReadOnly=true
+Tmpfs=/tmp:rw,size=8m
+DropCapability=ALL
+NoNewPrivileges=true
+# Quadlet 4.9 no tiene clave Entrypoint: se pasa por PodmanArgs.
+PodmanArgs=--entrypoint /usr/local/sbin/haproxy --memory 64m --cpus 1 --pids-limit 64
+Exec=-W -db -f /usr/local/etc/haproxy/haproxy.cfg
+Volume=/media/pyramidbuilder/AlmacenamientoPrincipal/Portafolio/Tienda/metricas/deploy/haproxy-metrics.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+
+[Service]
+Restart=always
+RestartSec=5s
+TimeoutStopSec=10s
+
+[Install]
+WantedBy=default.target
