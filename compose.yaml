@@ -1,0 +1,67 @@
+# Desarrollo local de NullStore Metrics.
+#   podman compose up -d --build
+#
+# Levanta SOLO lo de métricas: su propio rqlite en 127.0.0.1:4003 (volumen
+# rqlite-metrics-data, separado del catálogo) y la API en 127.0.0.1:3200.
+# El rqlite se construye desde el repo hermano nullstore-database:
+#   podman build -f ../Database/Dockerfile -t localhost/nullstore-rqlite:latest ../Database
+#
+# OJO: RQLITE_METRICS_PASSWORD de abajo es SOLO para desarrollo local.
+# En producción la contraseña va como secreto de Podman (ver F6 de despliegue).
+services:
+  rqlite-metrics:
+    image: localhost/nullstore-rqlite:latest
+    container_name: nullstore-rqlite-metrics
+    environment:
+      RQLITE_USER: SQlite
+      RQLITE_PASSWORD: ${RQLITE_METRICS_PASSWORD:-dev-only-cambiar-en-produccion}
+    ports:
+      - "127.0.0.1:4003:4001"
+    volumes:
+      - rqlite-metrics-data:/rqlite/file
+    mem_limit: 512m
+    cpus: "2.0"
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Containerfile
+      target: runtime
+    image: localhost/nullstore-metrics:latest
+    container_name: nullstore-metrics-standalone
+    user: "65532:65532"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,size=16m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    network_mode: host
+    environment:
+      BIND_ADDR: 127.0.0.1
+      RQLITE_URL: http://127.0.0.1:4003
+      RQLITE_USER: SQlite
+      RQLITE_PASSWORD: ${RQLITE_METRICS_PASSWORD:-dev-only-cambiar-en-produccion}
+      PORT: "3200"
+      RQLITE_TIMEOUT_MS: "5000"
+      MAX_IN_FLIGHT: "2000"
+      METRICS_ADMIN_TOKEN: ${METRICS_ADMIN_TOKEN:-}
+      RUST_LOG: nullstore_metrics=info
+    depends_on:
+      - rqlite-metrics
+    mem_limit: 512m
+    cpus: "1.0"
+    pids_limit: 128
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/metrics", "--healthcheck"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  rqlite-metrics-data:
+    name: rqlite-metrics-data
